@@ -59,14 +59,17 @@
 
   /* ================= hero: cursor image trail ================= */
   // Images live in assets/trail/ named t0.jpg, t1.jpg … Change TRAIL_COUNT when you add more.
-  const TRAIL_COUNT = 15;
   const hero = $('home'), trail = $('trail');
-  const trailSrc = Array.from({ length: TRAIL_COUNT }, (_, i) => `assets/trail/t${i}.jpg`);
-  const trailReady = [];
-  // preload after the page loads (keeps the hero fast); files that fail to load are skipped
-  addEventListener('load', () => trailSrc.forEach(s => {
-    const im = new Image(); im.onload = () => trailReady.push(s); im.src = s;
-  }));
+const trailReady = [];
+// probes t0.jpg, t1.jpg, t2.jpg... and stops at the first missing file
+function loadTrail(i = 0) {
+  if (i > 200) return; // safety cap
+  const src = `assets/trail/t${i}.jpg`;
+  const im = new Image();
+  im.onload = () => { trailReady.push(src); loadTrail(i + 1); };
+  im.src = src;
+}
+addEventListener('load', () => loadTrail());
   // shuffled order, no repeats until every image has been shown
   let deck = [];
   const nextSrc = () => {
