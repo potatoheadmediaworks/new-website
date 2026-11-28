@@ -344,7 +344,7 @@
 
   /* ================= auto-scroll: the page scrolls itself; any input pauses it ================= */
   const autoBtn = $('auto-toggle');
-  const auto = { on: false, pos: 0, last: 0, speed: 80, userOff: store.get('pmw-auto') === 'off', timer: null };
+  const auto = { on: false, pos: 0, last: 0, speed: 80, userOff: store.get('pmw-auto') !== 'on', timer: null };
   const maxY = () => document.documentElement.scrollHeight - innerHeight;
   const blocked = () => document.hidden || hoverReel || !chat.hidden || peeking();
   function label() { autoBtn.hidden = false; autoBtn.setAttribute('aria-pressed', String(auto.on)); autoBtn.textContent = auto.on ? 'auto-scroll on' : 'auto-scroll off'; }
@@ -375,7 +375,6 @@
     else { auto.userOff = false; store.set('pmw-auto', 'on'); if (scrollY >= maxY() - 4) scrollTo({ top: 0, behavior: 'instant' }); startAuto(); }
   });
   label();
-  if (!auto.userOff) setTimeout(() => { if (scrollY < maxY() - 4) startAuto(); }, 2800);
 
   $('year').textContent = String(new Date().getFullYear());
 })();
