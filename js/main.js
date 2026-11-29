@@ -291,6 +291,16 @@
   const canHover = matchMedia('(hover: hover)').matches;
   let peekY = 0, lastUserScroll = 0;
   const peeking = () => !!document.querySelector('.service.peek');
+  const closePeek = () => document.querySelectorAll('.service.peek').forEach(s => s.classList.remove('peek'));
+  const noteUserScroll = () => {
+    lastUserScroll = performance.now();
+    closePeek();
+  };
+  addEventListener('wheel', noteUserScroll, { passive: true });
+  addEventListener('touchstart', noteUserScroll, { passive: true });
+  addEventListener('keydown', e => {
+    if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' ', 'Tab'].includes(e.key)) noteUserScroll();
+  });
   document.querySelectorAll('.service').forEach(item => {
     const btn = item.querySelector('.service-head');
     btn.addEventListener('click', () => {
@@ -313,9 +323,8 @@
   });
   // scrolling closes a hover preview (clicked ones stay open)
   addEventListener('scroll', () => {
-    if (!auto.on) lastUserScroll = performance.now();
-    if (Math.abs(scrollY - peekY) < 40) return;
-    document.querySelectorAll('.service.peek').forEach(s => s.classList.remove('peek'));
+    if (Math.abs(scrollY - peekY) < 40 || performance.now() - lastUserScroll > 500) return;
+    closePeek();
   }, { passive: true });
 
   /* ================= YouTube (inline once a video ID is set via data-yt) ================= */
