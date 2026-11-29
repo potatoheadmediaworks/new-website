@@ -58,34 +58,33 @@
   nav.querySelectorAll('a').forEach(a => a.addEventListener('click', closeMenu));
 
   /* ================= hero: cursor image trail ================= */
-  // Images live in assets/trail/ named t0.jpg, t1.jpg … Change TRAIL_COUNT when you add more.
-  const TRAIL_COUNT = 15;
+  // Trail-sized copies keep the original high-resolution photos out of the page load.
+  const trailSrc = Array.from({ length: 30 }, (_, i) =>
+    `assets/trail/optimized/trail-${String(i + 1).padStart(2, '0')}.jpg`);
   const hero = $('home'), trail = $('trail');
-  const trailSrc = Array.from({ length: TRAIL_COUNT }, (_, i) => `assets/trail/t${i}.jpg`);
-  const trailReady = [];
-  // preload after the page loads (keeps the hero fast); files that fail to load are skipped
-  addEventListener('load', () => trailSrc.forEach(s => {
-    const im = new Image(); im.onload = () => trailReady.push(s); im.src = s;
-  }));
   // shuffled order, no repeats until every image has been shown
   let deck = [];
   const nextSrc = () => {
-    if (!deck.length) deck = [...trailReady].sort(() => Math.random() - .5);
+    if (!deck.length) deck = [...trailSrc].sort(() => Math.random() - .5);
     return deck.pop();
   };
   let last = null;
   function spawn(x, y) {
     const src = nextSrc(); if (!src) return;
     const el = new Image();
-    el.src = src; el.alt = ''; el.className = 'trail-image';
+    el.alt = ''; el.className = 'trail-image';
     el.style.left = (x - 75) + 'px'; el.style.top = (y - 100) + 'px';
-    trail.appendChild(el);
-    const a = el.animate([
-      { opacity: .5, transform: 'scale(.5)', filter: 'blur(7px)' },
-      { opacity: 1, transform: 'scale(1)', filter: 'blur(0)', offset: .35 },
-      { opacity: 0, transform: 'scale(.2)', filter: 'blur(0)' }
-    ], { duration: 1100, easing: 'cubic-bezier(.2,.7,.3,1)' });
-    a.onfinish = () => el.remove();
+    el.onload = () => {
+      trail.appendChild(el);
+      const a = el.animate([
+        { opacity: .5, transform: 'scale(.5)', filter: 'blur(7px)' },
+        { opacity: 1, transform: 'scale(1)', filter: 'blur(0)', offset: .35 },
+        { opacity: 0, transform: 'scale(.2)', filter: 'blur(0)' }
+      ], { duration: 1100, easing: 'cubic-bezier(.2,.7,.3,1)' });
+      a.onfinish = () => el.remove();
+    };
+    el.onerror = () => console.error('Failed to load hero trail image:', src);
+    el.src = src;
   }
   hero.addEventListener('pointermove', e => {
     if (e.pointerType === 'touch') return;
