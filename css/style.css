@@ -36,7 +36,7 @@ section{padding:120px var(--pad)}
 
 /* header — white */
 .header{height:var(--header-h);background:var(--white);color:var(--black);display:flex;align-items:center;justify-content:space-between;padding:0 var(--pad);position:sticky;top:0;z-index:50;border-bottom:1px solid var(--line)}
-.header .wordmark,.footer-main .wordmark{font-size:clamp(18px,1.8vw,24px);line-height:1;letter-spacing:-.03em;color:var(--black);font-weight:700;font-synthesis:weight;-webkit-text-stroke:.7px currentColor;white-space:nowrap}
+.header .wordmark,.footer-main .wordmark{font-size:clamp(18px,1.8vw,24px);line-height:1;letter-spacing:-.03em;color:#FF5A1F;font-weight:700;font-synthesis:weight;-webkit-text-stroke:.7px #FF5A1F;white-space:nowrap}
 .header .wordmark{display:flex;align-items:center;gap:10px}
 .header .wordmark img{height:44px;width:auto}
 .header nav{display:flex;align-items:center;gap:34px;font-size:14px}
@@ -65,8 +65,8 @@ section{padding:120px var(--pad)}
 .rise.r2{left:44%;--rot:3deg;animation-delay:6s;animation-duration:22s}
 .rise.r3{right:6%;--rot:5deg;animation-delay:11s;animation-duration:20s}
 @keyframes drift{0%{transform:translateY(0) rotate(var(--rot,0deg));opacity:0}10%{opacity:1}80%{opacity:1}100%{transform:translateY(-135svh) rotate(var(--rot,0deg));opacity:0}}
-#trail{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;contain:strict}
-.trail-image{position:absolute;left:0;top:0;width:150px;height:200px;object-fit:cover;pointer-events:none;opacity:0;will-change:transform,opacity;backface-visibility:hidden}
+#trail{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.trail-image{position:absolute;width:150px;height:200px;object-fit:cover;pointer-events:none;will-change:transform,opacity,filter}
 
 /* 2 · intro */
 .intro .eyebrow{color:var(--orange);margin-bottom:34px}
@@ -75,10 +75,14 @@ section{padding:120px var(--pad)}
 .badges li{display:grid;grid-template-columns:1fr 1.2fr;gap:24px;padding:22px 0;border-bottom:1px solid var(--line);font-size:15px}
 .badges span{color:var(--muted)}
 
-/* shared marquee (moved by main.js) */
+/* shared marquee (auto-scroll) */
 .marquee{position:relative;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
-.track{display:flex;width:max-content;will-change:transform;backface-visibility:hidden}
+.track{display:flex;width:max-content;animation:scroll-left var(--marquee-time,70s) linear infinite;will-change:transform}
+.marquee:hover .track,.marquee:focus-within .track,.marquee.paused .track{animation-play-state:paused}
 .group{display:flex;gap:24px;padding-right:24px;align-items:flex-start}
+@keyframes scroll-left{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes scroll-right{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+.marquee.rev .track{animation-name:scroll-right}
 .marquee,.wall-col{scrollbar-width:none}
 .marquee::-webkit-scrollbar,.wall-col::-webkit-scrollbar{display:none}
 
@@ -87,6 +91,7 @@ section{padding:120px var(--pad)}
 .work .sec-top,.work .mega,.work-bottom{margin-left:var(--pad);margin-right:var(--pad)}
 .work .mega{margin-bottom:64px}
 .work .marquee{padding-bottom:10px}
+#marquee .track{animation:none}
 .reel{flex:0 0 auto;width:clamp(190px,18vw,270px)}
 .reel:nth-child(3n+2){margin-top:50px}
 .reel:nth-child(3n){margin-top:20px}
@@ -202,9 +207,9 @@ a.thumb:hover{transform:translateY(-4px)}
 .founder p:last-child{font-size:15px;line-height:1.65;max-width:420px;color:var(--muted)}
 
 /* footer (black) */
+
 .footer{background:var(--black);color:var(--white);padding:80px var(--pad) 30px;display:grid;grid-template-columns:1.2fr 1fr;gap:60px}
-.footer-main .wordmark{color:#fff;font-size:28px;display:inline-flex;align-items:center;gap:12px;margin-bottom:22px}
-.footer-main .wordmark img{height:52px;width:auto}
+.footer-main .wordmark{color:#fff;-webkit-text-stroke:.7px #fff;font-size:28px;display:inline-block;margin-bottom:22px}
 .footer-main p{max-width:380px;font-size:14px;line-height:1.65;color:#bdb8b2}
 .footer-cols{display:grid;grid-template-columns:1fr 1fr;gap:30px}
 .footer-cols h4{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#8a8580;margin-bottom:16px}
@@ -259,13 +264,6 @@ a.thumb:hover{transform:translateY(-4px)}
 .rt-handle[hidden],.rt-blurb[hidden],.rt-ig[hidden]{display:none}
 @media(hover:none){.reel-tip{display:none}}
 
-/* scroll reveal: from below when scrolling down, from above when scrolling up */
-.reveal{opacity:0;transform:translate3d(0,48px,0);transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1);transition-delay:var(--d,0s)}
-.reveal.from-top{transform:translate3d(0,-48px,0)}
-.reveal.in{opacity:1;transform:none}
-.reveal:not(.in){transition-delay:0s}
-@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
-
 /* tablet */
 @media(max-width:1100px){
   .header nav{gap:22px}
@@ -297,7 +295,6 @@ a.thumb:hover{transform:translateY(-4px)}
   .hero-credit{display:none}
   .rise{width:120px}
   .rise.r1{left:4%}.rise.r2{left:36%}.rise.r3{right:4%}
-  .trail-image{width:110px;height:146px}
   .micro{display:none}
   .mega{font-size:clamp(40px,12.6vw,76px)}
   .badges li{grid-template-columns:1fr;gap:4px}
@@ -328,7 +325,6 @@ a.thumb:hover{transform:translateY(-4px)}
   .talk-actions .button{width:100%}
   .founder-grid{grid-template-columns:1fr;gap:40px}
   .footer{padding:60px 6% 28px;gap:40px}
-  .footer-main .wordmark{font-size:22px}
   .footer-end{flex-direction:column;gap:10px}
   .chat{right:12px;left:12px;width:auto;bottom:80px}
   .chat-launch{right:12px;bottom:12px}
