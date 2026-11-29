@@ -36,7 +36,7 @@ section{padding:120px var(--pad)}
 
 /* header — white */
 .header{height:var(--header-h);background:var(--white);color:var(--black);display:flex;align-items:center;justify-content:space-between;padding:0 var(--pad);position:sticky;top:0;z-index:50;border-bottom:1px solid var(--line)}
-.header .wordmark,.footer-main .wordmark{font-size:clamp(18px,1.8vw,24px);line-height:1;letter-spacing:-.03em;color:#FF5A1F;font-weight:700;font-synthesis:weight;-webkit-text-stroke:.7px #FF5A1F;white-space:nowrap}
+.header .wordmark,.footer-main .wordmark{font-size:clamp(18px,1.8vw,24px);line-height:1;letter-spacing:-.03em;color:#000000;font-weight:700;font-synthesis:weight;-webkit-text-stroke:.7px #000000;white-space:nowrap}
 .header .wordmark{display:flex;align-items:center;gap:10px}
 .header .wordmark img{height:44px;width:auto}
 .header nav{display:flex;align-items:center;gap:34px;font-size:14px}
