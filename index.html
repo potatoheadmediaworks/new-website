@@ -340,6 +340,14 @@ fbq('track', 'PageView');
           <a class="button ghost" href="https://www.instagram.com/potatoheadmedia" target="_blank" rel="noopener">Follow on Instagram <span aria-hidden="true">↗</span></a>
         </div>
       </div>
+
+      <!-- PMW Cal.com inline booking calendar -->
+      <div class="pmw-booking" aria-labelledby="pmw-booking-title">
+        <h3 id="pmw-booking-title">Choose a time for your free discovery call</h3>
+        <p>Select an available slot below. Your booking will be completed without leaving the PMW website.</p>
+        <div id="my-cal-inline-pmw" style="width:100%; min-height:680px; overflow:auto;"></div>
+      </div>
+      <!-- End PMW Cal.com inline booking calendar -->
     </section>
 
     <!-- 11 · FOUNDERS (placeholders) -->
@@ -392,5 +400,70 @@ fbq('track', 'PageView');
     <button type="button" id="sound-yes">Yes</button><button type="button" id="sound-no">No thanks</button>
   </div>
   <button id="sound-toggle" class="sound-toggle" type="button" aria-pressed="false" hidden>sound off</button>
+
+  <!-- Cal.com inline embed + Meta booking conversion tracking -->
+  <script>
+    (function (C, A, L) {
+      let p = function (a, ar) { a.q.push(ar); };
+      let d = C.document;
+      C.Cal = C.Cal || function () {
+        let cal = C.Cal;
+        let ar = arguments;
+
+        if (!cal.loaded) {
+          cal.ns = {};
+          cal.q = cal.q || [];
+          d.head.appendChild(d.createElement("script")).src = A;
+          cal.loaded = true;
+        }
+
+        if (ar[0] === L) {
+          const api = function () { p(api, arguments); };
+          const namespace = ar[1];
+          api.q = api.q || [];
+
+          if (typeof namespace === "string") {
+            cal.ns[namespace] = cal.ns[namespace] || api;
+            p(cal.ns[namespace], ar);
+            p(cal, ["initNamespace", namespace]);
+          } else {
+            p(cal, ar);
+          }
+          return;
+        }
+
+        p(cal, ar);
+      };
+    })(window, "https://app.cal.com/embed/embed.js", "init");
+
+    // Initialise PMW's Cal.com namespace.
+    Cal("init", "pmw", {
+      origin: "https://app.cal.com"
+    });
+
+    // Render the PMW discovery-call calendar inline.
+    Cal.ns.pmw("inline", {
+      elementOrSelector: "#my-cal-inline-pmw",
+      calLink: "potatoheadmedia/discoverycall",
+      config: {
+        layout: "month_view"
+      }
+    });
+
+    // Fire Meta Lead only after Cal.com reports a successful booking.
+    // Cal.com notes that a successful booking may still be awaiting host confirmation.
+    Cal.ns.pmw("on", {
+      action: "bookingSuccessful",
+      callback: function (e) {
+        if (typeof window.fbq === "function") {
+          window.fbq("track", "Lead", {
+            content_name: "PMW Discovery Call Booked"
+          });
+        }
+      }
+    });
+  </script>
+  <!-- End Cal.com embed + Meta booking conversion tracking -->
+
 </body>
 </html>
