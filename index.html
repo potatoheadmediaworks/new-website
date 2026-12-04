@@ -31,11 +31,109 @@
   <link rel="preload" href="assets/hero/mountain.jpg" as="image">
   <link rel="preload" href="assets/fonts/studio.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/mobile.css">
   <script src="js/main.js" defer></script>
 
-  <!-- Meta Pixel Code -->
-<script><script src="/assets/js/meta-tracking.js" defer></script>
-<!-- End Meta Pixel Code -->
+  <!-- Meta Pixel: base code + event tracking -->
+  <!-- LinkedIn Insight Tag -->
+  <script type="text/javascript">
+  _linkedin_partner_id = "9116724";
+  window._linkedin_data_partner_ids = window._linkedin_data_partner_ids || [];
+  window._linkedin_data_partner_ids.push(_linkedin_partner_id);
+  </script><script type="text/javascript">
+  (function(l) {
+  if (!l){window.lintrk = function(a,b){window.lintrk.q.push([a,b])};
+  window.lintrk.q=[]}
+  var s = document.getElementsByTagName("script")[0];
+  var b = document.createElement("script");
+  b.type = "text/javascript";b.async = true;
+  b.src = "https://snap.licdn.com/li.lms-analytics/insight.min.js";
+  s.parentNode.insertBefore(b, s);})(window.lintrk);
+  </script>
+  <noscript>
+  <img height="1" width="1" style="display:none;" alt="" src="https://px.ads.linkedin.com/collect/?pid=9116724&fmt=gif" />
+  </noscript>
+
+  <script>
+  !function(f,b,e,v,n,t,s)
+  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+  n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];
+  s.parentNode.insertBefore(t,s)}(window, document,'script',
+  'https://connect.facebook.net/en_US/fbevents.js');
+
+  var PIXEL_ID = '1306368621421882';
+  fbq('init', 1306368621421882);
+  fbq('track', 'PageView');
+
+  function uid() { return Date.now() + '.' + Math.random().toString(36).slice(2, 10); }
+
+  function once(key, windowMs, fn) {
+    try {
+      var k = 'pix_' + key, last = Number(sessionStorage.getItem(k) || 0);
+      if (Date.now() - last < windowMs) return false;
+      sessionStorage.setItem(k, Date.now());
+    } catch (e) {}
+    fn();
+    return true;
+  }
+
+  function setUserData(form) {
+    try {
+      var d = {};
+      var em = form.querySelector('input[type=email], input[name*=email i]');
+      var ph = form.querySelector('input[type=tel], input[name*=phone i], input[name*=mobile i]');
+      if (em && em.value) d.em = em.value.trim().toLowerCase();
+      if (ph && ph.value) {
+        var p = ph.value.replace(/\D/g, '');
+        if (p.length === 10) p = '91' + p;
+        if (p) d.ph = p;
+      }
+      if (d.em || d.ph) fbq('init', PIXEL_ID, d);
+    } catch (e) {}
+  }
+
+  function sendLead(source, form) {
+    once('lead_' + source, 60000, function () {
+      if (form) setUserData(form);
+      var eventID = uid();
+      fbq('track', 'Lead',
+        { content_name: source, value: 500, currency: 'INR' },
+        { eventID: eventID });
+    });
+  }
+
+  function sendContact(type) {
+    once('contact_' + type, 10000, function () {
+      fbq('track', 'Contact', { content_name: type }, { eventID: uid() });
+    });
+  }
+
+  if (/\/thank[-_]?you/i.test(location.pathname)) {
+    once('thankyou', 24 * 3600 * 1000, function () { sendLead('thank_you_page'); });
+  }
+
+  document.addEventListener('submit', function (e) {
+    var f = e.target;
+    if (!f || !f.matches) return;
+    if (f.matches('[role=search], [data-no-track]')) return;
+    if (f.querySelector('input[type=search], input[type=password]')) return;
+    sendLead('form_submit', f);
+  }, true);
+
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a) return;
+    var href = (a.getAttribute('href') || '').toLowerCase();
+    if (href.indexOf('wa.me') > -1 || href.indexOf('whatsapp.com') > -1) sendContact('whatsapp_click');
+    else if (href.indexOf('cal.com') > -1) sendContact('booking_click');
+    else if (href.indexOf('tel:') === 0) sendContact('call_click');
+    else if (href.indexOf('mailto:') === 0) sendContact('email_click');
+  }, true);
+  </script>
+  <!-- End Meta Pixel -->
 
   <!-- Structured data -->
   <script type="application/ld+json">
@@ -106,7 +204,9 @@
 
   <header class="header">
     <a class="wordmark" href="#home" aria-label="PotatoHead Media Works home"><img src="assets\potatohead-mascot.png" alt="" width="52" height="39"><span>potatohead media works</span></a>
-    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation">menu <span aria-hidden="true">+</span></button>
+    <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navigation">
+      <span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+    </button>
     <nav id="navigation" aria-label="Main navigation">
       <a href="#work">our work</a>
       <a href="#services">services</a>
@@ -130,7 +230,7 @@
   preload="auto"
   aria-hidden="true"
 >
-  <source src="assets\hero\video.mp4" type="video/mp4">
+  <source src="assets\hero\slideshow.mp4" type="video/mp4">
     </video>
 
       <div class="hero-shade" aria-hidden="true"></div>
@@ -315,6 +415,7 @@
         <li><p class="result">7K+ followers &amp; weekly consultation signups in 3 months</p><blockquote>“It has truly been a game-changer.”</blockquote><p class="who"><strong>Harleen Bedi</strong>Finance Creator</p></li>
         <li><p class="result">10K+ followers, 3× reach vs. high-production content</p><blockquote>“I just approve and post.”</blockquote><p class="who"><strong>Selene Hanna</strong>Realtor</p></li>
       </ul>
+      <input id="result-scroll" class="mobile-carousel-scroll" type="range" min="0" max="2" step="1" value="0" aria-label="Scroll through client testimonials">
     </section>
 
     <!-- 10 · LET'S TALK -->
@@ -343,10 +444,11 @@
       <div class="sec-top"><p class="eyebrow">The people behind the potato</p><span class="micro">founders</span></div>
       <h2 id="found-title" class="mega">meet the <span>founders.</span></h2>
       <div class="founder-grid">
-        <article class="founder"><div class="portrait"><img src="assets/mascot/1.webp" alt="" width="450" height="600" loading="lazy"></div><h3>Aniket Singh</h3><p class="role">Co-founder · Role</p><p>A short line about what they do and what they care about. Replace this with the real bio.</p></article>
-        <article class="founder"><div class="portrait"><img src="assets/mascot/3.webp" alt="" width="600" height="450" loading="lazy"></div><h3>Maryam Mohsin</h3><p class="role">Co-founder · Role</p><p>A short line about what they do and what they care about. Replace this with the real bio.</p></article>
-        <article class="founder"><div class="portrait"><img src="assets/mascot/2.webp" alt="" width="450" height="600" loading="lazy"></div><h3>Christopher Mathew</h3><p class="role">Co-founder · Role</p><p>A short line about what they do and what they care about. Replace this with the real bio.</p></article>
+        <article class="founder"><div class="portrait"><img src="assets/mascot/1.webp" alt="" width="450" height="600" loading="lazy"></div><h3>Aniket Singh</h3><p class="role">Co-founder · The Vision Potato</p><p>Turns wild ideas into scroll-stopping stories. Oversees the creative vision, bringing together storytelling, design and a little bit of creative madness.</p></article>
+        <article class="founder"><div class="portrait"><img src="assets/mascot/3.webp" alt="" width="600" height="450" loading="lazy"></div><h3>Maryam Mohsin</h3><p class="role">Co-founder · The Organised Potato</p><p>Keeps the daily chaos organised and the wheels turning. From managing operations to making sure every little detail falls into place, she's the one keeping the potatoes in line.</p></article>
+        <article class="founder"><div class="portrait"><img src="assets/mascot/2.webp" alt="" width="450" height="600" loading="lazy"></div><h3>Christopher Mathew</h3><p class="role">Co-founder · The People Potato</p><p>The bridge between client expectations and creative execution. Keeps conversations flowing, relationships growing and everyone on the same page.</p></article>
       </div>
+      <input id="founder-scroll" class="mobile-carousel-scroll" type="range" min="0" max="2" step="1" value="0" aria-label="Scroll through founders">
     </section>
   </main>
 
@@ -379,15 +481,10 @@
     </div>
   </div>
 
-  <!-- auto-scroll -->
-  <button id="auto-toggle" class="auto-toggle" type="button" aria-pressed="false" hidden>auto-scroll off</button>
-
-  <!-- sound -->
   <div id="sound-prompt" class="sound-prompt" role="dialog" aria-label="Sound effects" hidden>
     <span>Play with sound effects?</span>
     <button type="button" id="sound-yes">Yes</button><button type="button" id="sound-no">No thanks</button>
   </div>
-  <button id="sound-toggle" class="sound-toggle" type="button" aria-pressed="false" hidden>sound off</button>
 
   <!-- Cal.com inline embed + Meta booking conversion tracking -->
   <script>
@@ -424,12 +521,10 @@
       };
     })(window, "https://app.cal.com/embed/embed.js", "init");
 
-    // Initialise PMW's Cal.com namespace.
     Cal("init", "pmw", {
       origin: "https://app.cal.com"
     });
 
-    // Render the PMW discovery-call calendar inline.
     Cal.ns.pmw("inline", {
       elementOrSelector: "#my-cal-inline-pmw",
       calLink: "potatoheadmedia/discoverycall",
@@ -438,11 +533,9 @@
       }
     });
 
-    // Fire Meta Lead only after Cal.com reports a successful booking.
-    // Cal.com notes that a successful booking may still be awaiting host confirmation.
     Cal.ns.pmw("on", {
       action: "bookingSuccessful",
-      callback: function (e) {
+      callback: function () {
         if (typeof window.fbq === "function") {
           window.fbq("track", "Lead", {
             content_name: "PMW Discovery Call Booked"
@@ -453,5 +546,13 @@
   </script>
   <!-- End Cal.com embed + Meta booking conversion tracking -->
 
+  <div id="mobile-actions-panel" class="mobile-actions-panel" aria-label="Quick actions" aria-hidden="false">
+    <button id="mobile-chat-action" class="mobile-action" type="button">let’s chat <span aria-hidden="true">→</span></button>
+    <button id="sound-toggle" class="sound-toggle mobile-action" type="button" aria-pressed="false" hidden>sound off</button>
+    <button id="auto-toggle" class="auto-toggle mobile-action" type="button" aria-pressed="false" hidden>auto-scroll off</button>
+  </div>
+  <button id="mobile-actions-launch" class="mobile-actions-launch" type="button" aria-expanded="false" aria-controls="mobile-actions-panel" aria-label="Open quick actions">
+    <img src="assets/mascot/2.webp" alt="" width="52" height="39">
+  </button>
 </body>
 </html>

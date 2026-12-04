@@ -27,6 +27,8 @@
     tick: () => blip(900, 700, .03, 'sine', .035)
   };
   const prompt = $('sound-prompt'), toggle = $('sound-toggle');
+  const isMobile = matchMedia('(max-width: 760px)').matches;
+  if (isMobile) toggle.hidden = false;
   function setSound(on, persist = true) {
     soundOn = on;
     toggle.hidden = false; toggle.setAttribute('aria-pressed', String(on)); toggle.textContent = on ? 'sound on' : 'sound off';
@@ -36,7 +38,7 @@
   const saved = store.get('pmw-sound');
   if (saved === 'on') toggle.hidden = false, toggle.textContent = 'sound off'; // needs a click to resume audio (browser rule)
   else if (saved === 'off') toggle.hidden = false;
-  else {
+  else if (!isMobile) {
     setTimeout(() => { prompt.hidden = false; }, 1500);
     // if ignored, tuck the question away into the small toggle
     setTimeout(() => { if (!prompt.hidden) { prompt.hidden = true; toggle.hidden = false; } }, 14000);
@@ -50,10 +52,15 @@
 
   /* ================= mobile menu ================= */
   const menuBtn = document.querySelector('.menu-toggle'), nav = $('navigation');
-  const closeMenu = () => { nav.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); };
+  const closeMenu = () => {
+    nav.classList.remove('open');
+    menuBtn.setAttribute('aria-expanded', 'false');
+    menuBtn.setAttribute('aria-label', 'Open menu');
+  };
   menuBtn.addEventListener('click', () => {
     const open = menuBtn.getAttribute('aria-expanded') !== 'true';
     menuBtn.setAttribute('aria-expanded', String(open)); nav.classList.toggle('open', open);
+    menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
   });
   nav.querySelectorAll('a').forEach(a => a.addEventListener('click', closeMenu));
 
@@ -147,9 +154,7 @@
   const reelGroup = $('reel-group');
   REELS.filter(r => !r.file).forEach(r => {
     const fig = document.createElement('figure'); fig.className = 'reel';
-    fig.innerHTML =
-      reelBox(r, 'reel-btn', `<video src="${r.video}#t=0.1" muted loop playsinline autoplay preload="metadata"></video>`) +
-      `<figcaption><span>${r.service}</span><strong>${r.client}</strong></figcaption>`;
+    fig.innerHTML = reelBox(r, 'reel-btn', `<video src="${r.video}#t=0.1" muted loop playsinline autoplay preload="metadata"></video>`);
     reelGroup.appendChild(fig);
   });
 
@@ -287,6 +292,79 @@
   }
   requestAnimationFrame(wallTick);
 
+  /* ================= mobile swipe carousels ================= */
+  function setupMobileCarousel(gridSelector, scrollbarId, cloneAttribute) {
+    const grid = document.querySelector(gridSelector), scrollbar = $(scrollbarId);
+    if (!grid || !scrollbar) return;
+    const mobile = matchMedia('(max-width: 760px)');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    let timer = null, visible = false, index = 0;
+    const lastIndex = () => grid.children.length - 1;
+    const currentIndex = () => grid.clientWidth
+      ? Math.min(lastIndex(), Math.round(grid.scrollLeft / grid.clientWidth))
+      : 0;
+    function moveTo(indexToShow, behavior) {
+      if (!grid.clientWidth) return;
+      index = Math.max(0, Math.min(indexToShow, lastIndex()));
+      grid.scrollTo({
+        left: index * grid.clientWidth,
+        behavior: reducedMotion.matches ? 'instant' : behavior
+      });
+      scrollbar.value = String(Math.min(index, Number(scrollbar.max)));
+    }
+    function scheduleAdvance(delay = 5200) {
+      clearTimeout(timer);
+      if (!mobile.matches || reducedMotion.matches || !visible || document.hidden) return;
+      timer = setTimeout(() => {
+        const current = currentIndex();
+        const last = lastIndex();
+        moveTo(current >= last ? 0 : current + 1, current >= last ? 'instant' : 'smooth');
+        scheduleAdvance();
+      }, delay);
+    }
+    function sync() {
+      const clone = grid.querySelector(`[${cloneAttribute}]`);
+      if (mobile.matches && !clone && grid.firstElementChild) {
+        const firstClone = grid.firstElementChild.cloneNode(true);
+        firstClone.setAttribute(cloneAttribute, '');
+        firstClone.setAttribute('aria-hidden', 'true');
+        grid.appendChild(firstClone);
+      } else if (!mobile.matches && clone) {
+        clone.remove();
+      }
+      const currentClone = grid.querySelector(`[${cloneAttribute}]`);
+      scrollbar.max = String(Math.max(0, grid.children.length - (currentClone ? 2 : 1)));
+      index = 0;
+      grid.scrollLeft = 0;
+      scrollbar.value = '0';
+      scheduleAdvance();
+    }
+    sync();
+    mobile.addEventListener('change', sync);
+    reducedMotion.addEventListener('change', () => scheduleAdvance());
+    scrollbar.addEventListener('input', () => {
+      moveTo(Number(scrollbar.value), 'smooth');
+      scheduleAdvance(7000);
+    });
+    grid.addEventListener('scroll', () => {
+      index = currentIndex();
+      scrollbar.value = String(Math.min(index, Number(scrollbar.max)));
+    }, { passive: true });
+    ['pointerdown', 'touchstart', 'wheel'].forEach(eventName => {
+      grid.addEventListener(eventName, () => scheduleAdvance(7000), { passive: true });
+    });
+    addEventListener('resize', () => {
+      if (mobile.matches) moveTo(index, 'instant');
+    });
+    document.addEventListener('visibilitychange', () => scheduleAdvance());
+    new IntersectionObserver(entries => {
+      visible = entries[0].isIntersecting;
+      scheduleAdvance();
+    }, { threshold: 0.25 }).observe(grid);
+  }
+  setupMobileCarousel('.result-grid', 'result-scroll', 'data-testimonial-clone');
+  setupMobileCarousel('.founder-grid', 'founder-scroll', 'data-founder-clone');
+
   /* ================= services: hover to preview, click to keep open ================= */
   const canHover = matchMedia('(hover: hover)').matches;
   let peekY = 0, lastUserScroll = 0;
@@ -339,15 +417,38 @@
 
   /* ================= chat widget ================= */
   const chat = $('chat'), launch = $('chat-launch');
+  const mobileActions = $('mobile-actions-panel'), mobileActionsLaunch = $('mobile-actions-launch');
   function setChat(open) {
     chat.hidden = !open; launch.setAttribute('aria-expanded', String(open)); open ? sfx.open() : sfx.close();
   }
   launch.addEventListener('click', () => setChat(chat.hidden));
-  $('chat-close').addEventListener('click', () => { setChat(false); launch.focus({ preventScroll: true }); });
+  $('chat-close').addEventListener('click', () => {
+    setChat(false);
+    (mobileActionsLaunch && mobileActionsLaunch.offsetParent ? mobileActionsLaunch : launch).focus({ preventScroll: true });
+  });
   chat.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', () => setChat(false)));
+  function setMobileActions(open) {
+    mobileActions.classList.toggle('open', open);
+    mobileActions.setAttribute('aria-hidden', String(!open));
+    mobileActionsLaunch.setAttribute('aria-expanded', String(open));
+    mobileActionsLaunch.setAttribute('aria-label', open ? 'Close quick actions' : 'Open quick actions');
+  }
+  mobileActionsLaunch.addEventListener('click', () => {
+    setMobileActions(mobileActionsLaunch.getAttribute('aria-expanded') !== 'true');
+  });
+  $('mobile-chat-action').addEventListener('click', () => {
+    setMobileActions(false);
+    setChat(true);
+  });
+  document.addEventListener('click', e => {
+    if (!mobileActions.classList.contains('open')) return;
+    if (!e.target.closest('#mobile-actions-panel, #mobile-actions-launch')) setMobileActions(false);
+  });
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    closeMenu(); if (!chat.hidden) setChat(false);
+    closeMenu();
+    if (mobileActions.classList.contains('open')) setMobileActions(false);
+    if (!chat.hidden) setChat(false);
   });
 
   /* ================= auto-scroll: the page scrolls itself; any input pauses it ================= */
@@ -355,7 +456,7 @@
   const auto = { on: false, pos: 0, last: 0, speed: 80, userOff: store.get('pmw-auto') !== 'on', timer: null };
   const maxY = () => document.documentElement.scrollHeight - innerHeight;
   const blocked = () => document.hidden || hoverReel || !chat.hidden || peeking();
-  function label() { autoBtn.hidden = false; autoBtn.setAttribute('aria-pressed', String(auto.on)); autoBtn.textContent = auto.on ? 'auto-scroll on' : 'auto-scroll off'; }
+  function label() { autoBtn.hidden = false; autoBtn.setAttribute('aria-pressed', String(auto.on)); autoBtn.textContent = auto.on ? 'auto scroll off' : 'auto scroll on'; }
   function step(t) {
     if (!auto.on) return;
     const dt = Math.min(.05, (t - auto.last) / 1000); auto.last = t;
