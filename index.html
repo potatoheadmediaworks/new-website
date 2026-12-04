@@ -34,106 +34,9 @@
   <link rel="stylesheet" href="css/mobile.css">
   <script src="js/main.js" defer></script>
 
-  <!-- Meta Pixel: base code + event tracking -->
-  <!-- LinkedIn Insight Tag -->
-  <script type="text/javascript">
-  _linkedin_partner_id = "9116724";
-  window._linkedin_data_partner_ids = window._linkedin_data_partner_ids || [];
-  window._linkedin_data_partner_ids.push(_linkedin_partner_id);
-  </script><script type="text/javascript">
-  (function(l) {
-  if (!l){window.lintrk = function(a,b){window.lintrk.q.push([a,b])};
-  window.lintrk.q=[]}
-  var s = document.getElementsByTagName("script")[0];
-  var b = document.createElement("script");
-  b.type = "text/javascript";b.async = true;
-  b.src = "https://snap.licdn.com/li.lms-analytics/insight.min.js";
-  s.parentNode.insertBefore(b, s);})(window.lintrk);
-  </script>
-  <noscript>
-  <img height="1" width="1" style="display:none;" alt="" src="https://px.ads.linkedin.com/collect/?pid=9116724&fmt=gif" />
-  </noscript>
-
-  <script>
-  !function(f,b,e,v,n,t,s)
-  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-  n.queue=[];t=b.createElement(e);t.async=!0;
-  t.src=v;s=b.getElementsByTagName(e)[0];
-  s.parentNode.insertBefore(t,s)}(window, document,'script',
-  'https://connect.facebook.net/en_US/fbevents.js');
-
-  var PIXEL_ID = '1306368621421882';
-  fbq('init', 1306368621421882);
-  fbq('track', 'PageView');
-
-  function uid() { return Date.now() + '.' + Math.random().toString(36).slice(2, 10); }
-
-  function once(key, windowMs, fn) {
-    try {
-      var k = 'pix_' + key, last = Number(sessionStorage.getItem(k) || 0);
-      if (Date.now() - last < windowMs) return false;
-      sessionStorage.setItem(k, Date.now());
-    } catch (e) {}
-    fn();
-    return true;
-  }
-
-  function setUserData(form) {
-    try {
-      var d = {};
-      var em = form.querySelector('input[type=email], input[name*=email i]');
-      var ph = form.querySelector('input[type=tel], input[name*=phone i], input[name*=mobile i]');
-      if (em && em.value) d.em = em.value.trim().toLowerCase();
-      if (ph && ph.value) {
-        var p = ph.value.replace(/\D/g, '');
-        if (p.length === 10) p = '91' + p;
-        if (p) d.ph = p;
-      }
-      if (d.em || d.ph) fbq('init', PIXEL_ID, d);
-    } catch (e) {}
-  }
-
-  function sendLead(source, form) {
-    once('lead_' + source, 60000, function () {
-      if (form) setUserData(form);
-      var eventID = uid();
-      fbq('track', 'Lead',
-        { content_name: source, value: 500, currency: 'INR' },
-        { eventID: eventID });
-    });
-  }
-
-  function sendContact(type) {
-    once('contact_' + type, 10000, function () {
-      fbq('track', 'Contact', { content_name: type }, { eventID: uid() });
-    });
-  }
-
-  if (/\/thank[-_]?you/i.test(location.pathname)) {
-    once('thankyou', 24 * 3600 * 1000, function () { sendLead('thank_you_page'); });
-  }
-
-  document.addEventListener('submit', function (e) {
-    var f = e.target;
-    if (!f || !f.matches) return;
-    if (f.matches('[role=search], [data-no-track]')) return;
-    if (f.querySelector('input[type=search], input[type=password]')) return;
-    sendLead('form_submit', f);
-  }, true);
-
-  document.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('a[href]');
-    if (!a) return;
-    var href = (a.getAttribute('href') || '').toLowerCase();
-    if (href.indexOf('wa.me') > -1 || href.indexOf('whatsapp.com') > -1) sendContact('whatsapp_click');
-    else if (href.indexOf('cal.com') > -1) sendContact('booking_click');
-    else if (href.indexOf('tel:') === 0) sendContact('call_click');
-    else if (href.indexOf('mailto:') === 0) sendContact('email_click');
-  }, true);
-  </script>
-  <!-- End Meta Pixel -->
+  <!-- Meta Pixel Code -->
+<script><script src="/assets/js/meta-tracking.js" defer></script>
+<!-- End Meta Pixel Code -->
 
   <!-- Structured data -->
   <script type="application/ld+json">
@@ -365,9 +268,9 @@
       <h3 class="process-head">How we turn ideas into impact.</h3>
       <ol class="steps">
         <li><span class="num">01</span><h4>Discovery Call</h4><p>We learn your goals, audience, style, and story. No templates - every brand is built custom from the ground up.</p></li>
-        <li><span class="num">02</span><h4>Strategy &amp; Scripting</h4><p>Deep research, content pillars, scripts, and a distribution strategy tailored to your goals.</p></li>
-        <li><span class="num">03</span><h4>Production &amp; Editing</h4><p>Pre-production planning, shoot coordination, and stunning post-production that makes every video stand out.</p></li>
-        <li><span class="num">04</span><h4>Publish &amp; Grow</h4><p>We handle publishing, optimisation, and ongoing analysis to keep your brand growing every single week.</p></li>
+        <li><span class="num">02</span><h4>Strategy & Scripting</h4><p>Deep research, content pillars, scripts, and a distribution strategy tailored to your goals.</p></li>
+        <li><span class="num">03</span><h4>Production & Editing</h4><p>Pre-production planning, shoot coordination, and stunning post-production that makes every video stand out.</p></li>
+        <li><span class="num">04</span><h4>Publish & Grow</h4><p>We handle publishing, optimisation, and ongoing analysis to keep your brand growing every single week.</p></li>
       </ol>
     </section>
 
@@ -412,7 +315,7 @@
       <h2 id="results-title" class="mega">real brands. <span>real growth.</span></h2>
       <ul class="result-grid">
         <li><p class="result">Organic content outperforming paid ads</p><blockquote>“PotatoHead changed that completely.”</blockquote><p class="who"><strong>Gunjan Malhotra</strong>Founder, Lemonade</p></li>
-        <li><p class="result">7K+ followers &amp; weekly consultation signups in 3 months</p><blockquote>“It has truly been a game-changer.”</blockquote><p class="who"><strong>Harleen Bedi</strong>Finance Creator</p></li>
+        <li><p class="result">7K+ followers weekly consultation signups in 3 months</p><blockquote>“It has truly been a game-changer.”</blockquote><p class="who"><strong>Harleen Bedi</strong>Finance Creator</p></li>
         <li><p class="result">10K+ followers, 3× reach vs. high-production content</p><blockquote>“I just approve and post.”</blockquote><p class="who"><strong>Selene Hanna</strong>Realtor</p></li>
       </ul>
       <input id="result-scroll" class="mobile-carousel-scroll" type="range" min="0" max="2" step="1" value="0" aria-label="Scroll through client testimonials">
@@ -485,74 +388,6 @@
     <span>Play with sound effects?</span>
     <button type="button" id="sound-yes">Yes</button><button type="button" id="sound-no">No thanks</button>
   </div>
-
-  <!-- Cal.com inline embed + Meta booking conversion tracking -->
-  <script>
-    (function (C, A, L) {
-      let p = function (a, ar) { a.q.push(ar); };
-      let d = C.document;
-      C.Cal = C.Cal || function () {
-        let cal = C.Cal;
-        let ar = arguments;
-
-        if (!cal.loaded) {
-          cal.ns = {};
-          cal.q = cal.q || [];
-          d.head.appendChild(d.createElement("script")).src = A;
-          cal.loaded = true;
-        }
-
-        if (ar[0] === L) {
-          const api = function () { p(api, arguments); };
-          const namespace = ar[1];
-          api.q = api.q || [];
-
-          if (typeof namespace === "string") {
-            cal.ns[namespace] = cal.ns[namespace] || api;
-            p(cal.ns[namespace], ar);
-            p(cal, ["initNamespace", namespace]);
-          } else {
-            p(cal, ar);
-          }
-          return;
-        }
-
-        p(cal, ar);
-      };
-    })(window, "https://app.cal.com/embed/embed.js", "init");
-
-    Cal("init", "pmw", {
-      origin: "https://app.cal.com"
-    });
-
-    Cal.ns.pmw("inline", {
-      elementOrSelector: "#my-cal-inline-pmw",
-      calLink: "potatoheadmedia/discoverycall",
-      config: {
-        layout: "month_view"
-      }
-    });
-
-    Cal.ns.pmw("on", {
-      action: "bookingSuccessful",
-      callback: function () {
-        if (typeof window.fbq === "function") {
-          window.fbq("track", "Lead", {
-            content_name: "PMW Discovery Call Booked"
-          });
-        }
-      }
-    });
-  </script>
-  <!-- End Cal.com embed + Meta booking conversion tracking -->
-
-  <div id="mobile-actions-panel" class="mobile-actions-panel" aria-label="Quick actions" aria-hidden="false">
-    <button id="mobile-chat-action" class="mobile-action" type="button">let’s chat <span aria-hidden="true">→</span></button>
-    <button id="sound-toggle" class="sound-toggle mobile-action" type="button" aria-pressed="false" hidden>sound off</button>
-    <button id="auto-toggle" class="auto-toggle mobile-action" type="button" aria-pressed="false" hidden>auto-scroll off</button>
-  </div>
-  <button id="mobile-actions-launch" class="mobile-actions-launch" type="button" aria-expanded="false" aria-controls="mobile-actions-panel" aria-label="Open quick actions">
-    <img src="assets/mascot/2.webp" alt="" width="52" height="39">
-  </button>
+  <button id="sound-toggle" class="sound-toggle" type="button" aria-pressed="false" hidden>sound off</button>
 </body>
 </html>
