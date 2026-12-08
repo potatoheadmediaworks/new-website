@@ -155,6 +155,33 @@
   }
   setSpeeds(); addEventListener('resize', setSpeeds); addEventListener('load', setSpeeds);
 
+  /* Client logo rows travel one sequence, with enough copies to cover the viewport at the seam. */
+  const logoRows = document.querySelectorAll('.logo-row');
+  const logoMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const logoSpeed = 34;
+  function layoutLogoRow(row) {
+    const track = row.firstElementChild;
+    const sequence = track.firstElementChild;
+    row.classList.toggle('is-moving', !logoMotion.matches);
+    const cycle = sequence.getBoundingClientRect().width;
+    const copies = logoMotion.matches || !cycle ? 0 : Math.ceil(row.getBoundingClientRect().width / cycle);
+    while (track.children.length > copies + 1) track.lastElementChild.remove();
+    for (let count = track.children.length - 1; count < copies; count++) {
+      const copy = sequence.cloneNode(true);
+      copy.setAttribute('aria-hidden', 'true');
+      track.append(copy);
+    }
+    if (!copies) return;
+    row.style.setProperty('--logo-cycle', cycle + 'px');
+    row.style.setProperty('--logo-duration', cycle / logoSpeed + 's');
+  }
+  const logoResize = new ResizeObserver(entries => entries.forEach(({target}) => layoutLogoRow(target)));
+  logoRows.forEach(row => {
+    layoutLogoRow(row);
+    logoResize.observe(row);
+  });
+  logoMotion.addEventListener('change', () => logoRows.forEach(layoutLogoRow));
+
   /* ================= reel marquee: JS-driven so viewers can scrub it ================= */
   const reelMarquee = $('marquee'), reelTrack = reelMarquee.querySelector('.track'), scrub = $('reel-scrub');
   const reelState = { pos: 0, half: 0, last: 0, hover: false, holdUntil: 0, pps: Number(reelMarquee.dataset.pps) || 45 };
