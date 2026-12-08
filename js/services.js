@@ -1,9 +1,6 @@
 'use strict';
 (() => {
   const { REELS: reels, SERVICES: serviceReels } = window.PMWReelData;
-  reels.forEach(reel => {
-    reel.video = `assets/placeholder/reel-${reel.file || reel.n}.mp4`;
-  });
   const byNumber = Object.fromEntries(reels.map(reel => [reel.n, reel]));
 
   Object.entries(serviceReels).forEach(([id, service]) => {
@@ -11,21 +8,28 @@
     if (!thumbs) return;
     thumbs.innerHTML = service.reels.map(number => {
       const reel = byNumber[number];
-      const video = `${reel.video}#t=0.1`;
-      const inner = `<video src="${video}" muted loop playsinline preload="metadata"></video>${reel.url ? '<span>▶ watch</span>' : ''}`;
+      const video = `assets/placeholder/reel-${reel.file || reel.n}.mp4`;
+      const inner = `<video data-src="${video}" muted loop playsinline preload="none"></video>
+        <div class="thumb-caption"><div class="thumb-client">${reel.client}</div>${reel.url ? '<div class="thumb-watch">▶ Watch</div>' : ''}</div>`;
       return reel.url
-        ? `<a class="thumb" data-i="${reel.n}" data-name="${reel.client}" href="${reel.url}" target="_blank" rel="noopener" aria-label="Watch ${reel.client}'s reel on Instagram (opens in a new tab)">${inner}</a>`
-        : `<div class="thumb" data-i="${reel.n}" data-name="${reel.client}" role="group" aria-label="${reel.client}'s reel">${inner}</div>`;
+        ? `<a class="thumb" data-i="${reel.n}" href="${reel.url}" target="_blank" rel="noopener" aria-label="Watch ${reel.client}'s reel on Instagram (opens in a new tab)">${inner}</a>`
+        : `<div class="thumb" data-i="${reel.n}" role="group" aria-label="${reel.client}'s reel">${inner}</div>`;
     }).join('');
   });
 
   const videoObserver = new IntersectionObserver(entries => entries.forEach(entry => {
-    if (entry.isIntersecting) entry.target.play().catch(() => {});
-    else entry.target.pause();
-  }));
-  document.querySelectorAll('.thumb video').forEach(video => {
-    videoObserver.observe(video);
+    const video = entry.target;
+    if (entry.intersectionRatio < 0.25) {
+      video.pause();
+      return;
+    }
+    if (!video.hasAttribute('src')) video.src = video.dataset.src;
+    video.play().catch(() => {});
+  }), { threshold: 0.25 });
+  document.querySelectorAll('.services .thumb video').forEach(video => {
     video.addEventListener('error', () => video.parentElement.classList.add('no-video'), { once: true });
+    video.muted = true;
+    videoObserver.observe(video);
   });
 
   const canHover = matchMedia('(hover: hover)').matches;
