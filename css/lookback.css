@@ -117,8 +117,9 @@
 /* responsive */
 @media(max-width:1100px){.team-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:700px){
-  .lb{font-size:16px;--title-size:clamp(30px,9vw,62px);--title-top:58px;--ruler-bottom:78px}
-  .lb.mode-other .lb-logo{font-size:35px}
+  .lb{font-size:16px;--title-size:clamp(30px,9vw,62px);--title-top:74px;--ruler-bottom:78px}
+  .lb-nav{top:20px}
+  .lb.mode-other .lb-logo{top:72px;font-size:35px}
   .lb:not(.lb-surf) .lb-card{width:52vw;min-width:0}
   .lb-label{display:none}
   .lb-timeline-controls{left:var(--pad,20px);right:auto;bottom:12px}.lb-hint{bottom:59px;font-size:10px}

@@ -169,6 +169,10 @@
     margin-bottom: 24px;
   }
 
+  .intro .mega > span {
+    display: block;
+  }
+
   .intro-grid {
     gap: 36px;
     margin-top: 46px;

@@ -461,7 +461,6 @@
   });
   $('mobile-chat-action').addEventListener('click', () => {
     setMobileActions(false);
-    setChat(true);
   });
   document.addEventListener('click', e => {
     if (!mobileActions.classList.contains('open')) return;
