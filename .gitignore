@@ -1,0 +1,6 @@
+chrome-mobile/
+chrome-mobile-verify/
+assets/chrome-mobile-verify/
+node_modules/
+*.MOV
+*.mov
