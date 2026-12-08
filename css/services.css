@@ -18,6 +18,10 @@
 .sv-included li{font-size:14px;color:var(--muted);padding-left:18px;position:relative}
 .sv-included li::before{content:'';position:absolute;left:0;top:.6em;width:7px;height:7px;background:var(--orange)}
 .sv-more{display:inline-block;margin:6px 0 28px 82px;font-size:14px}
+.thumb-caption{position:absolute;inset:auto 0 0;display:grid;gap:4px;padding:8px;background:var(--white);color:var(--black);line-height:1.25}
+.services .thumb.no-video::before{content:none}
+.thumb-client{font-size:13px;overflow-wrap:anywhere}
+.thumb-watch{font-size:11px;font-weight:700}
 
 .sv-who{padding:96px var(--pad)}
 .sv-who .eyebrow{color:var(--orange);margin-bottom:28px}
