@@ -129,7 +129,7 @@ section{padding:120px var(--pad)}
 .logos .mega{margin-bottom:60px}
 .logo-marquee .group{gap:64px;padding-right:64px;align-items:center}
 .logo-marquee img{width:clamp(220px,19vw,340px);height:clamp(90px,8vw,132px);object-fit:contain;flex:0 0 auto}
-.logo-marquee + .logo-marquee{margin-top:32px}
+.logo-marquee + .logo-marquee{margin-top:16px}
 
 /* 5 · services */
 .services{overflow-anchor:none}
