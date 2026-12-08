@@ -239,6 +239,7 @@ a.thumb:hover{transform:translateY(-4px)}
 .chat-launch img{width:42px;height:auto}
 .chat-launch.chat-launch-icon{width:58px;height:58px;padding:0;display:grid;place-items:center}
 .chat-launch.chat-launch-icon img{width:52px}
+.chat-launch.chat-launch-icon span{display:none}
 .chat-launch.chat-launch-icon:hover{background:transparent}
 .mobile-actions-panel{display:contents}
 .mobile-actions-launch{display:none}

@@ -15,6 +15,9 @@
   mascot.width = 52;
   mascot.height = 39;
   launch.append(mascot);
+  const label = document.createElement('span');
+  label.textContent = 'let’s chat';
+  launch.append(label);
 
   const chat = document.createElement('div');
   chat.id = 'chat';
