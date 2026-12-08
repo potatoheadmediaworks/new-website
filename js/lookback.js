@@ -34,12 +34,14 @@ const safe = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&l
 const month = d => new Date(d + 'T12:00:00').toLocaleString('en', {month:'long'});
 const wrap = i => ((i % cards.length) + cards.length) % cards.length;
 const PREFIX = '#work/';
+const rulerStep = 99;
+const rulerHeight = 38;
 let mode = 'timeline', active = false;
 let drag = null, rulerDrag = null, target = 0, current = 0, selected = -1, suppressNextClick = false;
-let width = 0, step = 0, total = 0, rulerX = -1;
+let width = 0, step = 0, total = 0, previousCenterOffset = 0;
 let frameTime = performance.now(), initialPosition = false, opener = null;
 let savedOverflow = '', entryInHistory = false, pendingFocusRestore = null;
-const nodes = [], tickHeights = new Map(), visibleVideos = new Set();
+const nodes = [], raisedCards = [], visibleVideos = new Set();
 const timelineMode = () => mode === 'timeline' || mode === 'surf';
 
 section.querySelector('[data-mode="timeline"]')?.setAttribute('aria-pressed', 'true');
@@ -56,8 +58,30 @@ function syncVideos() {
 const videoObserver = new IntersectionObserver(es => {
   es.forEach(e => e.isIntersecting ? visibleVideos.add(e.target) : visibleVideos.delete(e.target));
   syncVideos();
-}, {root:section, rootMargin:'25%'});
+}, {rootMargin:'25%'});
 motion.addEventListener('change', syncVideos);
+
+/* ---- reveal the lower title lines only within the projected image edges ---- */
+const svgNS = 'http://www.w3.org/2000/svg';
+const clip = document.createElementNS(svgNS, 'clipPath');
+clip.id = 'lb-image-edges';
+const defs = document.createElementNS(svgNS, 'svg');
+defs.setAttribute('width', '0');
+defs.setAttribute('height', '0');
+defs.setAttribute('aria-hidden', 'true');
+defs.style.position = 'absolute';
+defs.append(clip);
+const reveal = document.createElement('div');
+reveal.className = 'lb-reveal';
+reveal.setAttribute('aria-hidden', 'true');
+const revealText = document.createElement('div');
+revealText.className = 'lb-reveal-text';
+const heading = section.querySelector('.lb-logo');
+revealText.append(document.createElement('span'), heading.children[1].cloneNode(true), heading.children[2].cloneNode(true));
+const revealYear = revealText.querySelector('#lb-year');
+revealYear.removeAttribute('id');
+reveal.append(revealText);
+stage.after(defs, reveal);
 
 /* ---- build cards ---- */
 cards.forEach((c, index) => {
@@ -71,26 +95,40 @@ cards.forEach((c, index) => {
   const media = c.video
     ? '<video muted loop playsinline preload="metadata" src="' + safe(c.video) + '#t=0.1"></video>'
     : '<img src="' + safe(c.src) + '" alt="' + safe(c.title) + '" loading="lazy" draggable="false">';
-  card.innerHTML = '<div class="lb-card-inner"><div class="lb-label top"><span>' + (index + 1) + '</span></div><figure style="aspect-ratio:' + 1 / c.ratio + '">' + media +
+  const aspect = c.tag === 'Reel' ? '9 / 16' : '1 / ' + c.ratio;
+  card.innerHTML = '<div class="lb-card-inner"><div class="lb-label top"><span>' + (index + 1) + '</span></div><figure style="aspect-ratio:' + aspect + '">' + media +
     '</figure><div class="lb-label bottom"><span>' + safe(c.tag.toUpperCase() + ' (' + month(c.date).toUpperCase() + ' ' + c.date.slice(0,4) + ')') + '</span></div></div>';
   stage.append(card); nodes.push(card);
+  if (index % 4 === 3) {
+    card.classList.add('lb-card-raised');
+    const polygon = document.createElementNS(svgNS, 'polygon');
+    clip.append(polygon);
+    const figure = card.querySelector('figure');
+    const corners = [[0,0], [100,0], [100,100], [0,100]].map(([left, top]) => {
+      const corner = document.createElement('span');
+      corner.className = 'lb-image-corner';
+      corner.style.left = left + '%';
+      corner.style.top = top + '%';
+      figure.append(corner);
+      return corner;
+    });
+    raisedCards.push({card, polygon, corners});
+  }
   if (c.video) videoObserver.observe(card.querySelector('video'));
   card.addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); open(index); }
   });
 });
 
-/* ---- month labels on the ruler ---- */
-const months = [];
-let lastMonth = '';
+/* ---- one ruler label at the middle of each year group ---- */
+const years = new Map();
 cards.forEach((c, index) => {
-  const key = c.date.slice(0,7);
-  if (key === lastMonth) return;
-  lastMonth = key;
+  const year = c.date.slice(0,4);
+  if (years.has(year)) { years.get(year).end = index; return; }
   const label = document.createElement('span');
-  label.textContent = month(c.date).toUpperCase() + ' ' + c.date.slice(0,4);
-  el('months')?.append(label);
-  months.push({index, label});
+  label.textContent = year;
+  el('years').append(label);
+  years.set(year, {start:index, end:index, label});
 });
 el('ruler')?.setAttribute('aria-valuemax', cards.length);
 
@@ -100,57 +138,78 @@ function resize() {
   width = parseFloat(getComputedStyle(nodes[0]).width);
   step = width + (small() ? 12 : 20);
   total = cards.length * step;
-  if (!initialPosition) { target = current = Math.min(6, cards.length - 1) * step; initialPosition = true; }
-  else if (oldStep) { target = target / oldStep * step; current = current / oldStep * step; }
+  const centerOffset = (section.clientWidth - width) / 2;
+  if (!initialPosition) {
+    target = current = Math.min(7, cards.length - 1) * step - centerOffset + width * .11;
+    initialPosition = true;
+  } else if (oldStep) {
+    target = (target + previousCenterOffset) / oldStep * step - centerOffset;
+    current = (current + previousCenterOffset) / oldStep * step - centerOffset;
+  }
+  previousCenterOffset = centerOffset;
   const dpr = Math.min(2, devicePixelRatio || 1);
-  canvas.width = section.clientWidth * dpr; canvas.height = 60 * dpr;
+  canvas.width = section.clientWidth * dpr; canvas.height = rulerHeight * dpr;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   draw(); updateActive();
 }
 function draw() {
-  const W = section.clientWidth, H = section.clientHeight, delta = current - target;
+  const W = section.clientWidth, surf = mode === 'surf';
+  const H = surf ? stage.clientHeight : 0;
+  const surfSpread = Math.min(H * .19, Math.max(0, (H - width * 16 / 9) / 2 - 20));
+  const tilt = surf && !small() && !motion.matches ? Math.max(-65, Math.min(65, (current - target) * .05)) : 0;
   nodes.forEach((node, index) => {
     const x = ((index * step - current + step) % total + total) % total - step;
     const visible = x > -step && x < W + step;
-    node.style.display = visible ? 'block' : 'none';
-    if (!visible) return;
-    const y = mode === 'surf' ? Math.sin(index * 2.1) * H * .19 : 0;
-    node.style.transform = 'translate3d(' + x + 'px,calc(-50% + ' + y + 'px),0)';
-    node.querySelector('.lb-card-inner').style.transform = small() || motion.matches ? 'none' : 'rotateY(' + Math.max(-65, Math.min(65, delta * .05)) + 'deg)';
+    // Hidden cards still size the shared grid row so the ruler stays put as cards wrap.
+    node.style.visibility = visible ? 'visible' : 'hidden';
+    const y = surf ? 'calc(-50% + ' + Math.sin(index * 2.1) * surfSpread + 'px)' : '0';
+    node.style.transform = 'translate3d(' + x + 'px,' + y + ',0)';
+    node.querySelector('.lb-card-inner').style.transform = tilt ? 'rotateY(' + tilt + 'deg)' : 'none';
   });
-  drawRuler();
+  if (mode === 'timeline') { drawRuler(); drawReveal(); }
   const index = wrap(Math.floor((current + W / 2) / step));
   el('ruler')?.setAttribute('aria-valuenow', index + 1);
   el('ruler')?.setAttribute('aria-valuetext', month(cards[index].date) + ' ' + cards[index].date.slice(0,4) + ', ' + cards[index].title);
-  const year = cards[index].date.slice(3,4), yEl = el('year');
+  const year = cards[index].date.slice(0,4), yEl = el('year');
   if (yEl && yEl.textContent !== year) {
-    yEl.textContent = year;
-    if (!motion.matches) yEl.animate([{opacity:0, transform:'translateY(100%)'}, {opacity:1, transform:'translateY(0)'}], {duration:750, easing:'cubic-bezier(.16,1,.3,1)'});
+    for (const label of [yEl, revealYear]) {
+      label.textContent = year;
+      if (!motion.matches) label.animate([{opacity:0, transform:'translateY(100%)'}, {opacity:1, transform:'translateY(0)'}], {duration:750, easing:'cubic-bezier(.16,1,.3,1)'});
+    }
+  }
+}
+function drawReveal() {
+  const origin = stage.getBoundingClientRect();
+  for (const {card, polygon, corners} of raisedCards) {
+    if (card.style.visibility === 'hidden' || getComputedStyle(card).opacity < .98) {
+      polygon.removeAttribute('points');
+      continue;
+    }
+    polygon.setAttribute('points', corners.map(corner => {
+      const {left, top} = corner.getBoundingClientRect();
+      return (left - origin.left) + ',' + (top - origin.top);
+    }).join(' '));
   }
 }
 function drawRuler() {
-  const W = section.clientWidth, offset = current / step * 99, spacing = 11;
-  const center = Math.round((offset + W / 2) / spacing);
-  ctx.clearRect(0, 0, W, 60);
-  for (let x = -(offset % spacing), j = Math.floor(offset / spacing); x < W + spacing; x += spacing, j++) {
-    const isCenter = j === center, base = j % 9 === 0 ? 22 : 12;
-    const distance = Math.abs(x - rulerX);
-    const boost = rulerX >= 0 && distance < 110 ? 18 * Math.pow(1 - distance / 110, 1 / .55) : 0;
-    const wanted = isCenter ? 50 - base : boost, old = tickHeights.get(j) || 0;
-    const value = old + (wanted - old) * (isCenter ? .2 : .1);
-    tickHeights.set(j, value);
-    ctx.globalAlpha = isCenter ? .25 + .75 * Math.min(1, value / (50 - base)) : .25;
-    ctx.strokeStyle = isCenter ? '#ff5a1f' : '#111111';
-    ctx.lineWidth = 1; ctx.beginPath();
-    ctx.moveTo(Math.round(x) + .5, 59); ctx.lineTo(Math.round(x) + .5, 59 - base - value); ctx.stroke();
+  const W = section.clientWidth, spacing = rulerStep / 9;
+  const offset = (current + previousCenterOffset) / step * rulerStep;
+  const period = cards.length * rulerStep;
+  const yearTicks = [];
+  for (const {start, end, label} of years.values()) {
+    const index = Math.round((start + end) / 2);
+    const distance = index * rulerStep - offset;
+    const x = W / 2 + distance - Math.round(distance / period) * period;
+    label.hidden = x < -24 || x > W + 24;
+    if (!label.hidden) { label.style.left = x + 'px'; yearTicks.push(x); }
   }
-  if (tickHeights.size > 500) tickHeights.clear();
-  ctx.globalAlpha = 1;
-  months.forEach(({index, label}) => {
-    const x = ((index * 99 - offset + 99) % (cards.length * 99) + cards.length * 99) % (cards.length * 99) - 99;
-    label.hidden = x <= -100 || x >= W + 100;
-    if (!label.hidden) label.style.left = x + 'px';
-  });
+  ctx.clearRect(0, 0, W, rulerHeight);
+  ctx.fillStyle = '#d9d6d2';
+  for (let x = (W / 2 - offset) % spacing; x < W; x += spacing) {
+    if (!yearTicks.some(yearX => Math.abs(x - yearX) < 3)) ctx.fillRect(Math.round(x), rulerHeight - 13, 1, 13);
+  }
+  ctx.fillStyle = '#aaa5a0';
+  for (const x of yearTicks) ctx.fillRect(Math.round(x), rulerHeight - 21, 1, 21);
 }
 function loop(now) {
   const ratio = Math.min(3, (now - frameTime) / 16.667); frameTime = now;
@@ -164,7 +223,7 @@ requestAnimationFrame(loop);
 
 function updateActive() {
   const b = section.getBoundingClientRect();
-  const next = !document.hidden && b.top < innerHeight / 2 && b.bottom > innerHeight / 2;
+  const next = !document.hidden && b.top < innerHeight && b.bottom > 0;
   if (next === active) return;
   active = next;
   if (active) section.classList.add('lb-revealed');
@@ -212,10 +271,8 @@ stage.addEventListener('click', e => {
 const ruler = el('ruler');
 if (ruler) {
   ruler.addEventListener('pointermove', e => {
-    rulerX = e.clientX - section.getBoundingClientRect().left;
-    if (rulerDrag && e.pointerId === rulerDrag.id) target = rulerDrag.start - (e.clientX - rulerDrag.x) * step / 99;
+    if (rulerDrag && e.pointerId === rulerDrag.id) target = rulerDrag.start - (e.clientX - rulerDrag.x) * step / rulerStep;
   });
-  ruler.addEventListener('pointerleave', () => rulerX = -1);
   ruler.addEventListener('pointerdown', e => {
     if (!e.isPrimary || e.button !== 0) return;
     rulerDrag = {id:e.pointerId, x:e.clientX, start:target}; ruler.setPointerCapture(e.pointerId);
@@ -226,7 +283,7 @@ if (ruler) {
     e.preventDefault(); e.stopPropagation();
     const index = wrap(Math.floor((target + section.clientWidth / 2) / step));
     const next = e.key === 'Home' ? 0 : e.key === 'End' ? cards.length - 1 : wrap(index + (['ArrowLeft','ArrowDown'].includes(e.key) ? -1 : 1));
-    target = next * step - section.clientWidth / 2;
+    target = next * step - previousCenterOffset;
   });
 }
 

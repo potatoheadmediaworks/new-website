@@ -228,17 +228,18 @@
   }
 
   .logos .mega {
-    margin-bottom: 40px;
+    margin-bottom: 28px;
   }
 
-  .logo-marquee .group {
-    gap: 32px;
-    padding-right: 32px;
+  .logo-rows {
+    --logo-width: clamp(116px, 34vw, 172px);
+    --logo-height: clamp(52px, 16vw, 74px);
+    --logo-gap: clamp(18px, 5vw, 30px);
+    gap: 10px;
   }
 
-  .logo-marquee img {
-    width: 170px;
-    height: 72px;
+  .logo-sequence {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   /* Services */
