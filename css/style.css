@@ -235,7 +235,7 @@ a.thumb:hover{transform:translateY(-4px)}
 .footer-legal{display:flex;gap:18px;flex-wrap:wrap}
 
 /* chat widget */
-.chat-launch{position:fixed;right:20px;bottom:20px;z-index:70;display:flex;align-items:center;min-height:44px;padding:10px 14px;background:transparent;border:1px solid var(--black);font-size:13px}
+.chat-launch{position:fixed;right:20px;bottom:20px;z-index:70;display:flex;align-items:center;min-height:44px;padding:10px 14px;background:var(--white);border:1px solid var(--black);font-size:13px}
 .chat-launch:hover{background:var(--black);color:var(--white)}
 .mobile-actions-panel{display:contents}
 .mobile-actions-launch{display:none}
