@@ -132,4 +132,14 @@
 }
 @media(max-width:520px){.team-grid{gap:28px 14px}.team{padding-top:64px;padding-bottom:64px}}
 @media(max-height:600px){.lb{min-height:410px;--title-size:34px;--title-top:54px;--surf-width:160px}.lb-label{display:none}}
+@media(min-width:761px) and (max-width:1440px){
+  .lb{min-height:520px}
+  .lb:not(.mode-other){padding-bottom:48px}
+  .team{padding-top:72px;padding-bottom:72px}
+}
+@media(max-width:760px){
+  .lb{min-height:500px}
+  .lb:not(.mode-other){padding-bottom:56px}
+  .team{padding-top:48px;padding-bottom:48px}
+}
 @media(prefers-reduced-motion:reduce){.lb *{animation:none!important;transition:none!important}}

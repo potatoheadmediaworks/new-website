@@ -9,12 +9,6 @@
   launch.setAttribute('aria-expanded', 'false');
   launch.setAttribute('aria-controls', 'chat');
   launch.setAttribute('aria-label', 'Open chat');
-  const mascot = document.createElement('img');
-  mascot.src = 'assets/mascot/2.webp';
-  mascot.alt = '';
-  mascot.width = 52;
-  mascot.height = 39;
-  launch.append(mascot);
   const label = document.createElement('span');
   label.textContent = 'let’s chat';
   launch.append(label);

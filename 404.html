@@ -9,13 +9,29 @@
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/mobile.css">
   <link rel="stylesheet" href="/css/pages.css">
+  <script src="/js/pages.js" defer></script>
   <script src="/js/chat-widget.js" defer></script>
 </head>
 <body class="sub">
+  <a class="skip" href="#main">Skip to content</a>
   <header class="header">
     <a class="wordmark" href="/" aria-label="PotatoHead Media Works home"><img src="/assets/potatohead-mascot.png" alt="" width="52" height="39"><span>potatohead media works</span></a>
+    <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navigation">
+      <span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+    </button>
+    <nav id="navigation" aria-label="Main navigation">
+      <a href="/work.html">our work</a>
+      <a href="/services.html">our services</a>
+      <details class="nav-contact-menu">
+        <summary class="nav-contact">let’s talk</summary>
+        <div class="nav-contact-options">
+          <a href="https://wa.me/919136675234" target="_blank" rel="noopener">WhatsApp <span aria-hidden="true">↗</span></a>
+          <a href="https://cal.com/potatoheadmedia/discoverycall" target="_blank" rel="noopener">Cal.com <span aria-hidden="true">↗</span></a>
+        </div>
+      </details>
+    </nav>
   </header>
-  <main class="nf" style="padding:0 var(--pad)">
+  <main id="main" class="nf" style="padding:0 var(--pad)">
     <h1 class="mega">this page <span>wandered off.</span></h1>
     <div class="talk-actions">
       <a class="button solid" href="/">Go home <span aria-hidden="true">→</span></a>
